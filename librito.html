@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nuestro Librito 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Pinyon+Script&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & Variables ── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --cream:   #fdf6ee;
+  --blush:   #f5d6c8;
+  --rose:    #c97b63;
+  --deep:    #6b3a3a;
+  --gold:    #c9a96e;
+  --ink:     #3d2020;
+  --shadow:  rgba(107,58,58,0.18);
+  --page-w:  340px;
+  --page-h:  440px;
+}
+
+body {
+  min-height: 100vh;
+  background: #1a0a0a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Lato', sans-serif;
+  overflow: hidden;
+  position: relative;
+  gap: 2rem;
+}
+
+/* ── Background atmosphere ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse at 30% 40%, rgba(201,123,99,0.12) 0%, transparent 55%),
+    radial-gradient(ellipse at 75% 65%, rgba(107,58,58,0.2) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Floating petals ── */
+.petals { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+.petal  { position: absolute; opacity: 0; animation: floatPetal linear infinite; }
+@keyframes floatPetal {
+  0%   { transform: translateY(-30px) rotate(0deg); opacity: 0; }
+  8%   { opacity: 0.45; }
+  92%  { opacity: 0.2; }
+  100% { transform: translateY(105vh) rotate(400deg); opacity: 0; }
+}
+.petal:nth-child(1)  { left:5%;  font-size:.8rem; animation-duration:11s; animation-delay:0s; }
+.petal:nth-child(2)  { left:18%; font-size:.6rem; animation-duration:9s;  animation-delay:3s; }
+.petal:nth-child(3)  { left:33%; font-size:.9rem; animation-duration:13s; animation-delay:6s; }
+.petal:nth-child(4)  { left:52%; font-size:.7rem; animation-duration:10s; animation-delay:1s; }
+.petal:nth-child(5)  { left:68%; font-size:.8rem; animation-duration:12s; animation-delay:4s; }
+.petal:nth-child(6)  { left:82%; font-size:.6rem; animation-duration:8s;  animation-delay:7s; }
+.petal:nth-child(7)  { left:92%; font-size:.9rem; animation-duration:14s; animation-delay:2s; }
+.petal:nth-child(8)  { left:42%; font-size:.7rem; animation-duration:11s; animation-delay:9s; }
+
+/* ── Music player ── */
+#music-bar {
+  position: relative; z-index: 20;
+  display: flex; align-items: center; gap: 0.9rem;
+  background: rgba(253,246,238,0.07);
+  border: 1px solid rgba(201,169,110,0.25);
+  border-radius: 40px;
+  padding: 0.5rem 1.2rem;
+  backdrop-filter: blur(8px);
+  animation: fadeDown 1s 0.3s ease both;
+}
+@keyframes fadeDown {
+  from { opacity:0; transform: translateY(-15px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+#music-bar .note { font-size: 1rem; animation: bounce 1.4s ease-in-out infinite; }
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+#song-title {
+  font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--gold); font-family: 'Lato', sans-serif; font-weight: 300;
+}
+#play-btn {
+  background: var(--rose); border: none; color: #fff;
+  border-radius: 50%; width: 32px; height: 32px;
+  cursor: pointer; font-size: 0.85rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s, transform 0.15s;
+  flex-shrink: 0;
+}
+#play-btn:hover { background: var(--deep); transform: scale(1.1); }
+.bars { display: flex; gap: 3px; align-items: flex-end; height: 18px; }
+.bar  {
+  width: 3px; background: var(--gold); border-radius: 2px;
+  animation: equalizer 0.8s ease-in-out infinite alternate;
+  opacity: 0.5; transition: opacity 0.3s;
+}
+.bar:nth-child(1){ height:8px;  animation-delay:0s;    }
+.bar:nth-child(2){ height:14px; animation-delay:0.15s; }
+.bar:nth-child(3){ height:10px; animation-delay:0.3s;  }
+.bar:nth-child(4){ height:16px; animation-delay:0.1s;  }
+.bar:nth-child(5){ height:7px;  animation-delay:0.25s; }
+@keyframes equalizer { from{transform:scaleY(0.3)} to{transform:scaleY(1)} }
+.bars.playing .bar { opacity: 1; }
+
+/* ── Book container ── */
+#book-scene {
+  position: relative; z-index: 10;
+  perspective: 1800px;
+  animation: fadeUp 1.2s 0.6s ease both;
+}
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(30px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+#book {
+  width: calc(var(--page-w) * 2);
+  height: var(--page-h);
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+/* ── Pages ── */
+.page {
+  position: absolute;
+  width: var(--page-w);
+  height: var(--page-h);
+  top: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.645, 0.045, 0.355, 1.000);
+  cursor: pointer;
+}
+
+/* Right-side pages start on the right */
+.page { left: var(--page-w); }
+
+/* Cover sits on top (z highest) — páginas sin voltear se apilan de arriba a abajo */
+.page-cover { z-index: 10; }
+.page-1      { z-index: 9; }
+.page-2      { z-index: 8; }
+.page-3      { z-index: 7; }
+.page-back   { z-index: 1; }
+
+/* Flipped state — las páginas volteadas bajan en z-index para no tapar las siguientes */
+.page.flipped {
+  transform: rotateY(-180deg);
+  z-index: 0;
+}
+
+/* Front / Back faces */
+.face {
+  position: absolute; inset: 0;
+  backface-visibility: hidden;
+  border-radius: 2px 8px 8px 2px;
+  overflow: hidden;
+}
+.face.back {
+  transform: rotateY(180deg);
+  border-radius: 8px 2px 2px 8px;
+}
+
+/* Left static half */
+#left-half {
+  position: absolute;
+  left: 0; top: 0;
+  width: var(--page-w);
+  height: var(--page-h);
+  background: var(--cream);
+  border-radius: 8px 0 0 8px;
+  box-shadow: inset -4px 0 12px rgba(0,0,0,0.08);
+  z-index: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ── Page visual styles ── */
+.cover-front {
+  background: linear-gradient(145deg, #6b3a3a 0%, #3d1515 60%, #1a0a0a 100%);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 2rem;
+  position: relative;
+  border-left: 1px solid rgba(201,169,110,0.2);
+}
+.cover-front::before {
+  content: '';
+  position: absolute; inset: 12px;
+  border: 1px solid rgba(201,169,110,0.3);
+  border-radius: 4px;
+  pointer-events: none;
+}
+.cover-title {
+  font-family: 'Pinyon Script', cursive;
+  font-size: 2.6rem; color: var(--gold);
+  text-align: center; line-height: 1.15;
+  text-shadow: 0 2px 20px rgba(201,169,110,0.4);
+}
+.cover-sub {
+  font-size: 0.62rem; letter-spacing: 0.25em;
+  text-transform: uppercase; color: rgba(201,169,110,0.6);
+  margin-top: 0.8rem; font-family: 'Lato', sans-serif;
+}
+.cover-heart { font-size: 2rem; margin: 1rem 0; animation: pulse 2.5s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.12)} }
+.cover-hint {
+  position: absolute; bottom: 1.2rem;
+  font-size: 0.58rem; letter-spacing: 0.18em; text-transform: uppercase;
+  color: rgba(201,169,110,0.4); font-family: 'Lato', sans-serif;
+  display: flex; align-items: center; gap: 0.4rem;
+}
+.arrow-anim { animation: arrowPulse 1.4s ease-in-out infinite; display: inline-block; }
+@keyframes arrowPulse { 0%,100%{transform:translateX(0)} 50%{transform:translateX(4px)} }
+
+/* Photo pages */
+.photo-page {
+  background: var(--cream);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 0.7rem 0.7rem 0.6rem;
+  position: relative;
+  height: 100%;
+}
+.photo-page::after {
+  content: '';
+  position: absolute; inset: 8px;
+  border: 1px solid rgba(201,169,110,0.15);
+  pointer-events: none;
+}
+.photo-frame {
+  width: 100%; aspect-ratio: 3/2;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(107,58,58,0.2), 0 1px 4px rgba(0,0,0,0.1);
+  position: relative;
+  background: #d4b8b0;
+  flex-shrink: 0;
+}
+.photo-frame img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 0.6s ease;
+}
+.photo-frame:hover img { transform: scale(1.04); }
+
+/* Placeholder when no image */
+.photo-placeholder {
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 0.5rem;
+  background: linear-gradient(135deg, #e8cfc7, #d4b8b0);
+}
+.photo-placeholder .cam { font-size: 2rem; opacity: 0.5; }
+.photo-placeholder .ph-text {
+  font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--deep); opacity: 0.5; font-family: 'Lato', sans-serif;
+  text-align: center; padding: 0 1rem;
+}
+
+.photo-caption {
+  margin-top: 0.5rem;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 0.78rem;
+  color: var(--deep);
+  text-align: center;
+  line-height: 1.5;
+  padding: 0 0.2rem;
+  display: flex; align-items: center;
+}
+.page-number {
+  font-size: 0.52rem; letter-spacing: 0.15em; color: var(--gold);
+  text-transform: uppercase; font-family: 'Lato', sans-serif;
+  margin-top: 0.3rem; opacity: 0.7;
+}
+.floral-mini { font-size: 0.7rem; color: var(--rose); opacity: 0.5; margin-top: 0.2rem; }
+
+/* Back cover */
+.back-cover {
+  background: linear-gradient(145deg, #3d1515 0%, #6b3a3a 100%);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 0.8rem;
+}
+.back-cover .fin {
+  font-family: 'Pinyon Script', cursive;
+  font-size: 2rem; color: var(--gold); opacity: 0.7;
+}
+.back-cover .hearts { font-size: 1.3rem; letter-spacing: 0.4rem; }
+
+/* Left inner pages */
+.left-page {
+  background: var(--cream);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 1.5rem;
+  height: 100%; width: 100%;
+  position: relative;
+}
+.left-page::after {
+  content: '';
+  position: absolute; inset: 8px;
+  border: 1px solid rgba(201,169,110,0.15);
+  pointer-events: none;
+}
+.left-page .quote {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--deep);
+  text-align: center;
+  line-height: 1.8;
+}
+.left-page .quote-attr {
+  margin-top: 0.8rem;
+  font-size: 0.6rem; letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--gold);
+  font-family: 'Lato', sans-serif;
+}
+.left-page .big-floral {
+  font-size: 2rem; opacity: 0.15; margin-bottom: 1rem;
+}
+
+/* Spine shadow */
+#book::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--page-w) - 2px);
+  top: 0; width: 4px; height: 100%;
+  background: linear-gradient(to right, rgba(0,0,0,0.25), rgba(0,0,0,0.05));
+  z-index: 20;
+  pointer-events: none;
+}
+
+/* ── Nav buttons ── */
+#nav {
+  position: relative; z-index: 20;
+  display: flex; gap: 1.2rem; align-items: center;
+  animation: fadeUp 1.2s 1s ease both;
+}
+.nav-btn {
+  background: rgba(253,246,238,0.08);
+  border: 1px solid rgba(201,169,110,0.3);
+  color: var(--gold); font-size: 1.1rem;
+  width: 42px; height: 42px; border-radius: 50%;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s, transform 0.15s;
+  backdrop-filter: blur(6px);
+}
+.nav-btn:hover:not(:disabled) { background: rgba(201,123,99,0.2); transform: scale(1.08); }
+.nav-btn:disabled { opacity: 0.3; cursor: default; }
+#page-indicator {
+  font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase;
+  color: rgba(201,169,110,0.6); font-family: 'Lato', sans-serif; min-width: 70px; text-align: center;
+}
+
+/* ── Responsive ── */
+@media (max-width: 780px) {
+  :root { --page-w: 260px; --page-h: 340px; }
+  .cover-title { font-size: 2rem; }
+}
+@media (max-width: 560px) {
+  :root { --page-w: 185px; --page-h: 260px; }
+  .cover-title { font-size: 1.5rem; }
+  .photo-caption { font-size: 0.75rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Petals -->
+<div class="petals">
+  <div class="petal">🌸</div><div class="petal">🌷</div><div class="petal">🌸</div>
+  <div class="petal">✿</div><div class="petal">🌸</div><div class="petal">🌷</div>
+  <div class="petal">🌸</div><div class="petal">✿</div>
+</div>
+
+<!-- Audio (apunta a tu MP3 en el repo) -->
+<audio id="bg-music" loop preload="auto">
+  <!--
+    ✏️ CAMBIA esta ruta por el nombre de tu archivo de música en el repo.
+    Ejemplo: si tu repo tiene "cancion.mp3" en la raíz, déjalo como:
+    <source src="cancion.mp3" type="audio/mpeg">
+  -->
+  <source src="cancionUs.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Music bar -->
+<div id="music-bar">
+  <span class="note">🎵</span>
+  <span id="song-title">Nuestra canción</span>
+  <div class="bars" id="bars">
+    <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+    <div class="bar"></div><div class="bar"></div>
+  </div>
+  <button id="play-btn" title="Reproducir / Pausar">▶</button>
+</div>
+
+<!-- Book -->
+<div id="book-scene">
+  <div id="book">
+
+    <!-- Static left half (shows left pages) -->
+    <div id="left-half">
+      <div class="left-page" id="left-content">
+        <!-- cambia según la página activa -->
+        <div class="big-floral">❀</div>
+        <p class="quote">"Contigo aprendí<br>que el tiempo tiene valor…"</p>
+        <p class="quote-attr">✦ Ábrenos ✦</p>
+      </div>
+    </div>
+
+    <!-- ══ PORTADA ══ -->
+    <div class="page page-cover" id="p0">
+      <div class="face">
+        <div class="cover-front">
+          <div class="cover-heart">💕</div>
+          <div class="cover-title">Nuestro<br>Librito</div>
+          <div class="cover-sub">un álbum para nosotros</div>
+          <div class="cover-hint">
+            <span class="arrow-anim">→</span> toca para abrir
+          </div>
+        </div>
+      </div>
+      <div class="face back">
+        <div class="photo-page">
+          <div class="photo-frame">
+            <img src="foto1.jpg" alt="Nosotros">
+          </div>
+          <p class="photo-caption">"El primer momento que guardo en mi corazón — cuando todo empezó."</p>
+          <div class="floral-mini">✿ ❀ ✿</div>
+          <div class="page-number">✦ 1 ✦</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PÁGINA 2 ══ -->
+    <div class="page page-1" id="p1">
+      <div class="face">
+        <div class="photo-page">
+          <div class="photo-frame">
+            <img src="foto2.jpg" alt="Nosotros">
+          </div>
+          <p class="photo-caption">"No importa a dónde vamos — contigo, siempre es el lugar perfecto."</p>
+          <div class="floral-mini">✿ ❀ ✿</div>
+          <div class="page-number">✦ 2 ✦</div>
+        </div>
+      </div>
+      <div class="face back">
+        <div class="photo-page">
+          <!--
+            ✏️ FOTO 3 — cambia "foto3.jpg"
+          -->
+          <div class="photo-frame">
+              <img src="foto3.jpg" alt="Nosotros">>
+          </div>
+          <p class="photo-caption">"Cada risa tuya es mi momento favorito del día, de cualquier día."</p>
+          <div class="floral-mini">✿ ❀ ✿</div>
+          <div class="page-number">✦ 3 ✦</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PÁGINA 3 ══ -->
+    <div class="page page-2" id="p2">
+      <div class="face">
+        <div class="photo-page">
+          <!--
+            ✏️ FOTO 4 — cambia "foto4.jpg"
+          -->
+          <div class="photo-frame">
+             <img src="foto5.jpg" alt="Nosotros">
+          </div>
+          <p class="photo-caption">"Hay planes que se improvisan, momentos que no se planean — y aun así contigo son mágicos."</p>
+          <div class="floral-mini">✿ ❀ ✿</div>
+          <div class="page-number">✦ 4 ✦</div>
+        </div>
+      </div>
+      <div class="face back">
+        <div class="photo-page">
+          <!--
+            ✏️ FOTO 5 — cambia "foto5.jpg"
+          -->
+          <div class="photo-frame">
+  <img src="foto4.jpg" alt="Nosotros">
+          </div>
+          <p class="photo-caption">"Eres mi lugar favorito en este mundo, y te elegiría siempre."</p>
+          <div class="floral-mini">✿ ❀ ✿</div>
+          <div class="page-number">✦ 5 ✦</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ CONTRAPORTADA ══ -->
+    <div class="page page-back" id="p3">
+      <div class="face">
+        <div class="photo-page" style="justify-content:center; text-align:center;">
+          <div style="font-family:'Pinyon Script',cursive; font-size:2rem; color:var(--deep); margin-bottom:0.8rem;">
+            Para siempre
+          </div>
+          <div style="font-size:0.75rem; letter-spacing:0.15em; color:var(--gold); text-transform:uppercase; font-family:'Lato',sans-serif; margin-bottom:1.5rem;">
+            con todo mi amor
+          </div>
+          <div style="font-size:2rem; letter-spacing:0.5rem;">💕🌸💕</div>
+        </div>
+      </div>
+      <div class="face back">
+        <div class="back-cover">
+          <div class="hearts">💕 💕 💕</div>
+          <div class="fin">Fin</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- #book -->
+</div><!-- #book-scene -->
+
+<!-- Nav -->
+<div id="nav">
+  <button class="nav-btn" id="btn-prev" disabled>‹</button>
+  <span id="page-indicator">Portada</span>
+  <button class="nav-btn" id="btn-next">›</button>
+</div>
+
+<script>
+// ── Left page quotes ──
+const leftQuotes = [
+  { icon:'❀', q: '"Contigo aprendí<br>que el tiempo tiene valor…"', attr:'✦ Toca para abrir ✦' },
+  { icon:'🌸', q: '"No necesito un plan perfecto,<br>solo necesito que estés tú."', attr:'✦ pág. 1 — 2 ✦' },
+  { icon:'💕', q: '"Cada instante a tu lado<br>es un recuerdo que atesoro."', attr:'✦ pág. 3 — 4 ✦' },
+  { icon:'✿', q: '"Te elegiría una y otra vez,<br>en cada historia, en cada vida."', attr:'✦ pág. 5 ✦' },
+];
+
+const pages      = ['p0','p1','p2','p3'];
+const indicators = ['Portada','Págs. 1–2','Págs. 3–4','Final'];
+let current = 0; // how many pages are flipped
+
+const btnPrev   = document.getElementById('btn-prev');
+const btnNext   = document.getElementById('btn-next');
+const indicator = document.getElementById('page-indicator');
+const leftContent = document.getElementById('left-content');
+
+function setLeftPage(idx) {
+  const d = leftQuotes[idx] || leftQuotes[0];
+  leftContent.innerHTML = `
+    <div class="big-floral">${d.icon}</div>
+    <p class="quote">${d.q}</p>
+    <p class="quote-attr">${d.attr}</p>`;
+}
+
+function goNext() {
+  if (current >= pages.length) return;
+  const el = document.getElementById(pages[current]);
+  el.classList.add('flipped');
+  el.style.zIndex = 0;
+  current++;
+  update();
+}
+function goPrev() {
+  if (current <= 0) return;
+  current--;
+  const el = document.getElementById(pages[current]);
+  el.classList.remove('flipped');
+  const zMap = { p0: 10, p1: 9, p2: 8, p3: 7 };
+  el.style.zIndex = zMap[pages[current]] ?? 5;
+  update();
+}
+function update() {
+  btnPrev.disabled = current === 0;
+  btnNext.disabled = current === pages.length;
+  indicator.textContent = indicators[Math.min(current, indicators.length-1)];
+  setLeftPage(current);
+}
+
+// Click on cover / pages to advance
+pages.forEach(id => {
+  document.getElementById(id).addEventListener('click', goNext);
+});
+
+btnPrev.addEventListener('click', e => { e.stopPropagation(); goPrev(); });
+btnNext.addEventListener('click', e => { e.stopPropagation(); goNext(); });
+
+// ── Music ──
+const audio   = document.getElementById('bg-music');
+const playBtn = document.getElementById('play-btn');
+const bars    = document.getElementById('bars');
+let playing   = false;
+
+function tryPlay() {
+  audio.play().then(() => {
+    playing = true;
+    playBtn.textContent = '❚❚';
+    bars.classList.add('playing');
+  }).catch(() => {});
+}
+
+playBtn.addEventListener('click', () => {
+  if (playing) {
+    audio.pause(); playing = false;
+    playBtn.textContent = '▶';
+    bars.classList.remove('playing');
+  } else {
+    tryPlay();
+  }
+});
+
+// Auto-play on first interaction (manual)
+document.addEventListener('click', function once() {
+  tryPlay();
+  document.removeEventListener('click', once);
+}, { once: true });
+
+// Auto-play immediately if came from the carta (?autoplay=1)
+const params = new URLSearchParams(window.location.search);
+if (params.get('autoplay') === '1') {
+  // Small delay to let the browser settle after navigation
+  setTimeout(() => {
+    tryPlay();
+  }, 400);
+}
+
+setLeftPage(0);
+</script>
+</body>
+</html>
